@@ -106,7 +106,7 @@ function renderHome() {
       <div class="hero-track" id="heroTrack">
         ${HERO_SLIDES.map(
           (slide) => `
-          <div class="hero-slide" data-route="${slide.route}">
+          <div class="hero-slide" data-slide-id="${slide.id}" data-route="${slide.route}">
             <img src="${slide.image}" alt="${slide.alt}" />
           </div>
         `
@@ -221,15 +221,17 @@ function renderEstilos() {
         <div class="section-header">
           <h2 class="section-title">Mais Estéticas Korita</h2>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
+        <div class="extra-styles-grid">
           ${extraStyles
             .map(
               (st) => `
-            <div class="product-card" style="cursor:pointer;padding:0;overflow:hidden;" data-style-slug="${st.slug}">
-              <img src="${st.cardImage}" alt="${st.name}" style="height:240px;width:100%;object-fit:cover;" />
-              <div style="padding:20px;">
-                <h3 style="margin:0 0 8px;color:var(--korita-purple);font-family:'Space Grotesk',sans-serif;font-size:1.35rem;">${st.name}</h3>
-                <p style="margin:0 0 14px;font-size:0.9rem;color:var(--korita-muted);">${st.description}</p>
+            <div class="product-card extra-style-card" data-style-slug="${st.slug}">
+              <div class="extra-style-media" data-style-slug="${st.slug}">
+                <img src="${st.cardImage}" alt="${st.name}" />
+              </div>
+              <div class="extra-style-body">
+                <h3>${st.name}</h3>
+                <p>${st.description}</p>
                 <span class="section-link">Explorar estética →</span>
               </div>
             </div>
@@ -251,7 +253,7 @@ function renderStyleDetail(slug) {
   const styleProducts = PRODUCTS.filter((p) => p.styles.includes(style.slug));
 
   appMain.innerHTML = `
-    <section class="style-detail-banner">
+    <section class="style-detail-banner" data-style-slug="${style.slug}">
       <img src="${style.bannerImage}" alt="${style.name}" />
     </section>
 
