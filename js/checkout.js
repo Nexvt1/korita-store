@@ -1,5 +1,5 @@
-import { SHIPPING_METHODS } from './data.js';
-import { store, formatBRL } from './store.js';
+import { SHIPPING_METHODS } from './data.js?v=5';
+import { store, formatBRL } from './store.js?v=5';
 
 let checkoutState = {
   step: 1, // 1: Dados & Endereço, 2: Entrega, 3: Pagamento, 4: Confirmado

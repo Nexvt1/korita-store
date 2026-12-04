@@ -1,6 +1,6 @@
-import { HERO_SLIDES, STYLES, PRODUCTS, CLOTHING_CATEGORIES } from './data.js';
-import { store, formatBRL } from './store.js';
-import { renderCheckoutPage, resetCheckout } from './checkout.js';
+import { HERO_SLIDES, STYLES, PRODUCTS, CLOTHING_CATEGORIES } from './data.js?v=5';
+import { store, formatBRL } from './store.js?v=5';
+import { renderCheckoutPage, resetCheckout } from './checkout.js?v=5';
 
 const appMain = document.getElementById('appMain');
 const cartDrawer = document.getElementById('cartDrawer');

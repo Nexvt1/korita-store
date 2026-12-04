@@ -1,4 +1,4 @@
-import { PRODUCTS, COUPONS, SHIPPING_METHODS } from './data.js';
+import { PRODUCTS, COUPONS, SHIPPING_METHODS } from './data.js?v=5';
 
 const STORAGE_KEY = 'korita_store_state_v1';
 const USERS_STORAGE_KEY = 'korita_users_v1';
