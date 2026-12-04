@@ -1,4 +1,4 @@
-import { HERO_SLIDES, STYLES, PRODUCTS } from './data.js';
+import { HERO_SLIDES, STYLES, PRODUCTS, CLOTHING_CATEGORIES } from './data.js';
 import { store, formatBRL } from './store.js';
 import { renderCheckoutPage, resetCheckout } from './checkout.js';
 
@@ -106,7 +106,7 @@ function renderHome() {
       <div class="hero-track" id="heroTrack">
         ${HERO_SLIDES.map(
           (slide) => `
-          <div class="hero-slide" data-slide-id="${slide.id}" data-route="${slide.route}">
+          <div class="hero-slide" data-route="${slide.route}">
             <img src="${slide.image}" alt="${slide.alt}" />
           </div>
         `
@@ -221,17 +221,15 @@ function renderEstilos() {
         <div class="section-header">
           <h2 class="section-title">Mais Estéticas Korita</h2>
         </div>
-        <div class="extra-styles-grid">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
           ${extraStyles
             .map(
               (st) => `
-            <div class="product-card extra-style-card" data-style-slug="${st.slug}">
-              <div class="extra-style-media" data-style-slug="${st.slug}">
-                <img src="${st.cardImage}" alt="${st.name}" />
-              </div>
-              <div class="extra-style-body">
-                <h3>${st.name}</h3>
-                <p>${st.description}</p>
+            <div class="product-card" style="cursor:pointer;padding:0;overflow:hidden;" data-style-slug="${st.slug}">
+              <img src="${st.cardImage}" alt="${st.name}" style="height:240px;width:100%;object-fit:cover;" />
+              <div style="padding:20px;">
+                <h3 style="margin:0 0 8px;color:var(--korita-purple);font-family:'Space Grotesk',sans-serif;font-size:1.35rem;">${st.name}</h3>
+                <p style="margin:0 0 14px;font-size:0.9rem;color:var(--korita-muted);">${st.description}</p>
                 <span class="section-link">Explorar estética →</span>
               </div>
             </div>
@@ -253,7 +251,7 @@ function renderStyleDetail(slug) {
   const styleProducts = PRODUCTS.filter((p) => p.styles.includes(style.slug));
 
   appMain.innerHTML = `
-    <section class="style-detail-banner" data-style-slug="${style.slug}">
+    <section class="style-detail-banner">
       <img src="${style.bannerImage}" alt="${style.name}" />
     </section>
 
@@ -390,11 +388,126 @@ function renderOfertas() {
   });
 }
 
+function renderAcessorios() {
+  const acessorios = PRODUCTS.filter((p) => p.category === 'acessorios');
+  const highlights = acessorios.slice(0, 5);
+  const others = acessorios.slice(5);
+
+  appMain.innerHTML = `
+    <section class="novidades-banner">
+      <img src="assets/images/banner-novidades.png" alt="Acessórios Korita" class="novidades-banner-bg" />
+      <div class="container">
+        <div class="novidades-banner-content">
+          <span class="eyebrow">NOVIDADES</span>
+          <h1>Viva o Novo</h1>
+          <p>Peças que acabaram de chegar pra você se expressar do seu jeito.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="novidades-lavender-band">
+      <div class="container">
+        <span class="eyebrow">ACESSÓRIOS</span>
+        <div class="section-header">
+          <h2 class="section-title">Estilize seus looks</h2>
+        </div>
+        <div class="product-grid">
+          ${highlights.map(renderProductCard).join('')}
+        </div>
+      </div>
+    </section>
+
+    ${
+      others.length > 0
+        ? `
+      <section class="section-block">
+        <div class="container">
+          <div class="section-header">
+            <h2 class="section-title">Todos os Acessórios Korita</h2>
+            <span style="color:var(--korita-muted);font-weight:700;">${acessorios.length} itens</span>
+          </div>
+          <div class="product-grid">
+            ${others.map(renderProductCard).join('')}
+          </div>
+        </div>
+      </section>
+    `
+        : ''
+    }
+  `;
+
+  bindProductCardEvents(appMain);
+}
+
+function renderRoupas(activeCat = 'all', sortBy = 'relevance') {
+  const allClothes = PRODUCTS.filter((p) => p.category !== 'acessorios');
+  const sortList = (items) => {
+    if (sortBy === 'price-asc') return [...items].sort((a, b) => a.price - b.price);
+    if (sortBy === 'price-desc') return [...items].sort((a, b) => b.price - a.price);
+    if (sortBy === 'discount') return [...items].sort((a, b) => (b.discount || 0) - (a.discount || 0));
+    return items;
+  };
+
+  const categoriesToShow =
+    activeCat === 'all'
+      ? CLOTHING_CATEGORIES.filter((c) => c.id !== 'all')
+      : CLOTHING_CATEGORIES.filter((c) => c.id === activeCat);
+
+  appMain.innerHTML = `
+    <section class="roupas-purple-page">
+      <div class="container">
+        <span class="eyebrow">CATÁLOGO COMPLETO</span>
+        <div class="section-header">
+          <h1 class="section-title">Roupas & Calçados KORITA</h1>
+          <span style="color:var(--korita-lavender-light);font-weight:700;">${allClothes.length} peças</span>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="filter-chips">
+            ${CLOTHING_CATEGORIES.map(
+              (cat) => `<button class="filter-chip ${activeCat === cat.id ? 'active' : ''}" data-cat-filter="${cat.id}">${cat.label}</button>`
+            ).join('')}
+          </div>
+          <select class="sort-select" id="roupasSortSelect">
+            <option value="relevance" ${sortBy === 'relevance' ? 'selected' : ''}>Ordenar: Relevância</option>
+            <option value="price-asc" ${sortBy === 'price-asc' ? 'selected' : ''}>Menor preço</option>
+            <option value="price-desc" ${sortBy === 'price-desc' ? 'selected' : ''}>Maior preço</option>
+            <option value="discount" ${sortBy === 'discount' ? 'selected' : ''}>Maior desconto</option>
+          </select>
+        </div>
+
+        ${categoriesToShow
+          .map((cat) => {
+            const list = sortList(allClothes.filter((p) => p.category === cat.id));
+            if (list.length === 0) return '';
+            return `
+              <h2 class="roupas-category-heading">${cat.label}</h2>
+              <div class="product-grid">
+                ${list.map(renderProductCard).join('')}
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    </section>
+  `;
+
+  bindProductCardEvents(appMain);
+
+  appMain.querySelectorAll('[data-cat-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => renderRoupas(btn.dataset.catFilter, sortBy));
+  });
+  document.getElementById('roupasSortSelect')?.addEventListener('change', (e) => {
+    renderRoupas(activeCat, e.target.value);
+  });
+}
+
 function renderProductDetail(productId) {
   const product = store.getProduct(productId) || PRODUCTS[0];
   let activeImageIdx = 0;
   let selectedColor = product.colors[0]?.name || 'Padrão';
-  let selectedSize = product.sizes.includes('M') ? 'M' : product.sizes[0];
+  let selectedSize =
+    product.sizes.length > 0 ? (product.sizes.includes('M') ? 'M' : product.sizes[0]) : 'Único';
 
   const related = PRODUCTS.filter(
     (p) => p.id !== product.id && p.styles.some((s) => product.styles.includes(s))
@@ -486,19 +599,25 @@ function renderProductDetail(productId) {
                   .join('')}
               </div>
 
-              <div class="pdp-option-label">
-                <span>Tamanho: <strong style="color:#fff;">${selectedSize}</strong></span>
-                <a href="#" id="openSizeGuidePdp" style="color:#ff85c0;text-decoration:underline;">Tabela de tamanhos</a>
-              </div>
-              <div class="size-pills">
-                ${product.sizes
-                  .map(
-                    (sz) => `
-                  <button class="size-pill ${sz === selectedSize ? 'active' : ''}" data-size="${sz}">${sz}</button>
-                `
-                  )
-                  .join('')}
-              </div>
+              ${
+                product.sizes.length > 0
+                  ? `
+                <div class="pdp-option-label">
+                  <span>Tamanho: <strong style="color:#fff;">${selectedSize}</strong></span>
+                  <a href="#" id="openSizeGuidePdp" style="color:#ff85c0;text-decoration:underline;">Tabela de tamanhos</a>
+                </div>
+                <div class="size-pills">
+                  ${product.sizes
+                    .map(
+                      (sz) => `
+                    <button class="size-pill ${sz === selectedSize ? 'active' : ''}" data-size="${sz}">${sz}</button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              `
+                  : ''
+              }
 
               <div class="pdp-cta-row">
                 <button class="btn-pdp-add" id="pdpAddCart">+ Adicionar ao carrinho</button>
@@ -1172,9 +1291,12 @@ function updateActiveNav(route) {
   document.querySelectorAll('.nav-link').forEach((link) => {
     const key = link.dataset.nav;
     const isActive =
+      (key === 'home' && (route === '' || route === '#home')) ||
       (key === 'estilos' && (route.startsWith('#estilos') || route.startsWith('#estilo/'))) ||
       (key === 'novidades' && route.startsWith('#novidades')) ||
-      (key === 'ofertas' && route.startsWith('#ofertas'));
+      (key === 'ofertas' && route.startsWith('#ofertas')) ||
+      (key === 'acessorios' && route.startsWith('#acessorios')) ||
+      (key === 'roupas' && route.startsWith('#roupas'));
     link.classList.toggle('active', isActive);
   });
 }
@@ -1194,6 +1316,10 @@ function renderRoute() {
     renderNovidades();
   } else if (hash === '#ofertas') {
     renderOfertas();
+  } else if (hash === '#acessorios') {
+    renderAcessorios();
+  } else if (hash === '#roupas') {
+    renderRoupas();
   } else if (hash.startsWith('#produto/')) {
     renderProductDetail(hash.replace('#produto/', ''));
   } else if (hash.startsWith('#busca')) {

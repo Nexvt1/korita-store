@@ -87,7 +87,9 @@ class KoritaStore {
     if (!product) return null;
 
     const color = options.color || product.colors[0]?.name || 'Padrão';
-    const size = options.size || product.sizes[Math.min(2, product.sizes.length - 1)] || 'M';
+    const size =
+      options.size ||
+      (product.sizes.length > 0 ? product.sizes[Math.min(2, product.sizes.length - 1)] : 'Único');
     const qty = Math.max(1, options.qty || 1);
     const key = `${productId}__${color}__${size}`;
 
